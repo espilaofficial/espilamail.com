@@ -388,6 +388,7 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
 .newyear .ny-count{display:block;align-self:center;width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
 .ny-count.yr{background:none;padding:0;margin:-18px 0 0;font-size:30px;font-weight:800;letter-spacing:.12em;background-image:linear-gradient(90deg,#B8860B,#F5C542,#7B2CF5,#F5C542,#B8860B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nysh 6s linear infinite}
 @keyframes nysh{to{background-position:-200% 0}}
+.ny-count .nl{font-size:13px;font-weight:600;opacity:.85;margin:0 8px}.ny-count .nd{font-size:20px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .newyear .fest-note{display:block;color:#6A1FD6}
 .newyear #fireworks{display:block}
 @media (max-width:640px){.newyear header{padding-top:50px}.ny-lights{height:58px}.ny-count{font-size:13px}.ny-count.yr{font-size:26px}}
@@ -1562,10 +1563,10 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
     if (nw) { cnt.className = "ny-count yr"; cnt.textContent = "✦ 2027 ✦"; }
     else {
       var s = Math.max(0, Math.floor((NY - new Date()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-      var tx;
-      if (hi) tx = "2027 आने में " + (h ? h + " घंटे " : "") + m + " मिनट" + (h ? "" : " " + pad(sec) + " सेकंड");
-      else tx = (h ? h + "h " : "") + m + "m" + (h ? "" : " " + pad(sec) + "s") + " to 2027";
-      cnt.className = "ny-count"; cnt.textContent = tx;
+      var dg = pad(h) + ":" + pad(m) + ":" + pad(sec);
+      cnt.className = "ny-count";
+      cnt.innerHTML = hi ? '<span class="nl">2027 आने में</span><span class="nd">' + dg + '</span>' : '<span class="nd">' + dg + '</span><span class="nl">to 2027</span>';
+      
     }
     if (nw && !wasNew) { wasNew = true; show(9000); }
   }
