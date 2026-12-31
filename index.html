@@ -376,6 +376,22 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
 .doc-how{margin:6px 0 0 !important;font-size:12px;font-weight:600;color:#5A4300}
 .doc-send a{color:var(--accent)}
 .doc-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:36px;padding:0 14px;border-radius:999px;background:#2E7D32;color:#fff !important;font-size:13px;font-weight:800;text-decoration:none}
+
+/* ===== नववर्ष 2027 — 31 दिसंबर 2026 से 3 जनवरी 2027 तक (अपने-आप चालू, अपने-आप बंद) ===== */
+.ny-lights{display:none;position:absolute;top:0;left:0;width:100%;height:70px;z-index:4;pointer-events:none}
+.newyear .ny-lights{display:block}
+.newyear header{padding-top:58px}
+.newyear .page{background:radial-gradient(ellipse 70% 45% at 50% 40%,rgba(123,44,245,.09),rgba(123,44,245,0) 70%),radial-gradient(ellipse 50% 30% at 50% 30%,rgba(245,197,66,.12),rgba(245,197,66,0) 70%)}
+.ny-lights .bulb{animation:nytw 2.4s ease-in-out infinite}
+@keyframes nytw{0%,100%{opacity:1}50%{opacity:.35}}
+.ny-count{display:none;margin:-14px 0 0;padding:5px 16px;border-radius:999px;background:rgba(123,44,245,.08);color:#5B1FC0;font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.newyear .ny-count{display:block;align-self:center;width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
+.ny-count.yr{background:none;padding:0;margin:-18px 0 0;font-size:30px;font-weight:800;letter-spacing:.12em;background-image:linear-gradient(90deg,#B8860B,#F5C542,#7B2CF5,#F5C542,#B8860B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nysh 6s linear infinite}
+@keyframes nysh{to{background-position:-200% 0}}
+.newyear .fest-note{display:block;color:#6A1FD6}
+.newyear #fireworks{display:block}
+@media (max-width:640px){.newyear header{padding-top:50px}.ny-lights{height:58px}.ny-count{font-size:13px}.ny-count.yr{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.ny-lights .bulb,.ny-count.yr{animation:none}}
 </style>
 </head>
 <body>
@@ -576,7 +592,7 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
       <a href="grievance.html" data-t="grievance">Grievance</a>
       <a href="mailto:suggestions@espilamail.com" data-t="suggestions">Suggestions</a>
     </nav>
-    <p class="copy">© 2026 Espila Mail. <span data-t="rights">All rights reserved.</span></p>
+    <p class="copy">© 2026–<span id="copy-yr">2027</span> Espila Mail. <span data-t="rights">All rights reserved.</span></p>
   </footer>
 </div>
 
@@ -1514,5 +1530,123 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
   });
 })();
 </script>
+
+<script>
+// ===== नववर्ष 2027: 31 दिसंबर 2026 – 3 जनवरी 2027 (देखने वाले की अपनी घड़ी से) =====
+// जाँच के लिए: ?ny=eve (31 दिसंबर का रूप), ?ny=day (1 जनवरी का रूप)
+(function () {
+  var START = new Date(2026, 11, 31, 0, 0, 0), NY = new Date(2027, 0, 1, 0, 0, 0), END = new Date(2027, 0, 4, 0, 0, 0);
+  var q = /[?&]ny=(eve|day)/.exec(location.search), force = q ? q[1] : null;
+  var t0 = new Date();
+  if (!force && (t0 < START || t0 >= END)) return;
+  if (document.documentElement.classList.contains("diwali")) return;
+  function isNew() { return force ? force === "day" : new Date() >= NY; }
+  var hiLang = function () { return document.documentElement.lang === "hi"; };
+  document.documentElement.classList.add("newyear");
+
+  var G_EVE = { hi: "नववर्ष की पूर्व-संध्या की शुभकामनाएँ", en: "Happy New Year's Eve" };
+  var G_NEW = { hi: "नववर्ष की हार्दिक शुभकामनाएँ", en: "Happy New Year" };
+  window.__espilaFest = function () { return isNew() ? G_NEW : G_EVE; };
+
+  // उलटी गिनती / 2027
+  var greet = document.getElementById("greet"), cnt = document.createElement("p");
+  cnt.className = "ny-count"; cnt.id = "ny-count"; cnt.setAttribute("aria-live", "off");
+  if (greet) greet.parentNode.insertBefore(cnt, greet.nextSibling);
+  var note = document.getElementById("fest-note");
+  var wasNew = isNew();
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function update() {
+    var hi = hiLang(), nw = isNew(), g = nw ? G_NEW : G_EVE;
+    if (greet) greet.textContent = hi ? g.hi : g.en;
+    if (note) note.textContent = hi ? "स्क्रीन पर कहीं भी छूकर आतिशबाज़ी देखिए ✨" : "Tap anywhere on the screen for fireworks ✨";
+    if (nw) { cnt.className = "ny-count yr"; cnt.textContent = "✦ 2027 ✦"; }
+    else {
+      var s = Math.max(0, Math.floor((NY - new Date()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+      var tx;
+      if (hi) tx = "2027 आने में " + (h ? h + " घंटे " : "") + m + " मिनट" + (h ? "" : " " + pad(sec) + " सेकंड");
+      else tx = (h ? h + "h " : "") + m + "m" + (h ? "" : " " + pad(sec) + "s") + " to 2027";
+      cnt.className = "ny-count"; cnt.textContent = tx;
+    }
+    if (nw && !wasNew) { wasNew = true; show(9000); }
+  }
+
+  // ऊपर टिमटिमाती रोशनी की लड़ी (सुनहरी और Espila बैंगनी)
+  var NS = "http://www.w3.org/2000/svg", page = document.querySelector(".page");
+  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "ny-lights"); sv.setAttribute("aria-hidden", "true");
+  if (page) page.insertBefore(sv, page.firstChild);
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function lights() {
+    while (sv.firstChild) sv.removeChild(sv.firstChild);
+    var W = innerWidth, H = W < 641 ? 58 : 70, sw = Math.max(3, Math.round(W / 240)), w = W / sw, sag = H - 30;
+    sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var defs = el("defs", {}), rg = el("radialGradient", { id: "nyg" });
+    rg.appendChild(el("stop", { offset: "0", "stop-color": "#FFF6D6", "stop-opacity": ".95" }));
+    rg.appendChild(el("stop", { offset: "1", "stop-color": "#F5C542", "stop-opacity": "0" }));
+    defs.appendChild(rg); sv.appendChild(defs);
+    var cols = ["#F5C542", "#7B2CF5", "#F5C542", "#C9A7FF"], k = 0;
+    for (var s = 0; s < sw; s++) {
+      var x0 = s * w;
+      sv.appendChild(el("path", { d: "M" + x0 + " 3 Q" + (x0 + w / 2) + " " + (3 + sag * 2) + " " + (x0 + w) + " 3", fill: "none", stroke: "#C9A227", "stroke-width": 1, opacity: .8 }));
+      var n = Math.max(5, Math.round(w / 34));
+      for (var i = 1; i < n; i++) {
+        var t = i / n, x = x0 + w * t, y = 3 + sag * 2 * t * (1 - t);
+        var c = cols[k++ % cols.length], d = (-(k * 0.37) % 2.4).toFixed(2) + "s";
+        var g = el("g", { class: "bulb", style: "animation-delay:" + d });
+        g.appendChild(el("circle", { cx: x, cy: y + 6, r: 9, fill: "url(#nyg)" }));
+        g.appendChild(el("rect", { x: x - 1.6, y: y, width: 3.2, height: 3, rx: .8, fill: "#9C7A12" }));
+        g.appendChild(el("ellipse", { cx: x, cy: y + 7, rx: 3.6, ry: 4.6, fill: c }));
+        sv.appendChild(g);
+      }
+    }
+  }
+  lights();
+  var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(lights, 150); });
+
+  // आतिशबाज़ी (सुनहरी, बैंगनी, सफ़ेद)
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cv = document.getElementById("fireworks"), ctx = cv && cv.getContext && cv.getContext("2d");
+  var parts = [], running = false, until = 0;
+  var COLORS = ["#F5C542", "#FFD54F", "#7B2CF5", "#B388FF", "#FF80AB", "#FFFFFF"];
+  function size() { if (!ctx) return; var d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  size(); addEventListener("resize", size);
+  function burst(x, y) {
+    var c = COLORS[Math.floor(Math.random() * COLORS.length)], n = 60 + Math.floor(Math.random() * 24);
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * 2 * i / n, sp = 1.6 + Math.random() * 2.6;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: Math.random() < .25 ? "#FFF3C4" : c });
+    }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.vy *= .985; p.life -= .012;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (Date.now() < until && Math.random() < .07) burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .35));
+    if (parts.length || Date.now() < until) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function show(ms, x, y) {
+    if (reduce || !ctx) return;
+    until = Math.max(until, Date.now() + ms);
+    burst(x != null ? x : innerWidth * .5, y != null ? y : innerHeight * .25);
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a,button,input,select,textarea,label,form,.lang,.more,.ctry")) return;
+    show(1600, e.clientX, Math.max(70, e.clientY - 60));
+  });
+  var today1 = isNew() && (force === "day" || new Date().getDate() === 1);
+  setTimeout(function () { show(today1 ? 5000 : 2500); }, 700);
+
+  update();
+  setInterval(function () { if (!document.hidden) update(); }, 1000);
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setTimeout(update, 0); }); });
+})();
+</script>
+
+<script>(function(){var y=new Date().getFullYear(),e=document.getElementById("copy-yr");if(e&&y>2027)e.textContent=y;})();</script>
 </body>
 </html>
