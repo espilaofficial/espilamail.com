@@ -390,6 +390,22 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
 @keyframes nysh{to{background-position:-200% 0}}
 .ny-count .nl{font-size:13px;font-weight:600;opacity:.85;margin:0 8px}.ny-count .nd{font-size:20px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .newyear .fest-note{display:block;color:#6A1FD6}
+/* ===== त्योहार-कैलेंडर 2027 (अपने-आप चालू, अपने-आप बंद) ===== */
+.fx-top{display:none;position:absolute;top:0;left:0;width:100%;height:72px;z-index:4;pointer-events:none}
+.fest .fx-top{display:block}
+.fest header{padding-top:60px}
+.fest #fireworks{display:block}
+.fest .fest-note{display:block}
+.fest-lohri .page{background:radial-gradient(ellipse 70% 45% at 50% 42%,rgba(255,140,40,.10),rgba(255,140,40,0) 70%)}
+.fest-lohri .fest-note{color:#C2410C}
+.fest-republic .page{background:radial-gradient(ellipse 60% 40% at 50% 38%,rgba(255,153,51,.09),rgba(255,153,51,0) 70%),radial-gradient(ellipse 60% 40% at 50% 62%,rgba(19,136,8,.07),rgba(19,136,8,0) 70%)}
+.fest-republic .fest-note{color:#0B6E05}
+.fest-sub{margin:-16px 0 0;text-align:center;font-size:14px;font-weight:700;color:#7B2CF5}
+.fx-top .sw{transform-origin:50% 0;animation:fxsw 3.4s ease-in-out infinite}
+@keyframes fxsw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (max-width:640px){.fest header{padding-top:52px}.fx-top{height:60px}}
+@media (prefers-reduced-motion:reduce){.fx-top .sw{animation:none}}
+
 .newyear #fireworks{display:block}
 @media (max-width:640px){.newyear header{padding-top:50px}.ny-lights{height:58px}.ny-count{font-size:13px}.ny-count.yr{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.ny-lights .bulb,.ny-count.yr{animation:none}}
@@ -1261,7 +1277,14 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
   var now = new Date(), day = null;
   var m = /[?&]diwali=(\d{1,2})/.exec(location.search);
   if (m && FEST[+m[1]]) day = +m[1];
-  else if (now.getFullYear() === 2026 && now.getMonth() === 10 && FEST[now.getDate()]) day = now.getDate();
+  else {
+    // दीपोत्सव के दिन: 5 = पहला दिन, 6 धनतेरस, 7 छोटी दीपावली, 8 दीपावली, 9 गोवर्धन, 10 भाई दूज
+    var DMAP = { "2026-11-05": 5, "2026-11-06": 6, "2026-11-07": 7, "2026-11-08": 8, "2026-11-09": 9, "2026-11-10": 10,
+                 "2027-10-26": 5, "2027-10-27": 6, "2027-10-28": 7, "2027-10-29": 8, "2027-10-30": 9, "2027-10-31": 10 };
+    var fq = /[?&]festdate=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+    var key = fq ? fq[1] : now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+    if (DMAP[key]) day = DMAP[key];
+  }
   if (!day) return;
   document.documentElement.classList.add("diwali");
   window.__espilaFest = function () { return FEST[day]; };
@@ -1536,10 +1559,14 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
 // ===== नववर्ष 2027: 31 दिसंबर 2026 – 3 जनवरी 2027 (देखने वाले की अपनी घड़ी से) =====
 // जाँच के लिए: ?ny=eve (31 दिसंबर का रूप), ?ny=day (1 जनवरी का रूप)
 (function () {
-  var START = new Date(2026, 11, 31, 0, 0, 0), NY = new Date(2027, 0, 1, 0, 0, 0), END = new Date(2027, 0, 4, 0, 0, 0);
+  // हर साल अपने-आप: 31 दिसंबर (पूर्व-संध्या) से 3 जनवरी तक
   var q = /[?&]ny=(eve|day)/.exec(location.search), force = q ? q[1] : null;
-  var t0 = new Date();
-  if (!force && (t0 < START || t0 >= END)) return;
+  var t0 = new Date(), YR;
+  if (t0.getMonth() === 11 && t0.getDate() === 31) YR = t0.getFullYear() + 1;
+  else if (t0.getMonth() === 0 && t0.getDate() <= 3) YR = t0.getFullYear();
+  else if (force) YR = t0.getFullYear() + 1;
+  else return;
+  var NY = new Date(YR, 0, 1, 0, 0, 0);
   if (document.documentElement.classList.contains("diwali")) return;
   function isNew() { return force ? force === "day" : new Date() >= NY; }
   var hiLang = function () { return document.documentElement.lang === "hi"; };
@@ -1560,12 +1587,12 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
     var hi = hiLang(), nw = isNew(), g = nw ? G_NEW : G_EVE;
     if (greet) greet.textContent = hi ? g.hi : g.en;
     if (note) note.textContent = hi ? "स्क्रीन पर कहीं भी छूकर आतिशबाज़ी देखिए ✨" : "Tap anywhere on the screen for fireworks ✨";
-    if (nw) { cnt.className = "ny-count yr"; cnt.textContent = "✦ 2027 ✦"; }
+    if (nw) { cnt.className = "ny-count yr"; cnt.textContent = "✦ " + YR + " ✦"; }
     else {
       var s = Math.max(0, Math.floor((NY - new Date()) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
       var dg = pad(h) + ":" + pad(m) + ":" + pad(sec);
       cnt.className = "ny-count";
-      cnt.innerHTML = hi ? '<span class="nl">2027 आने में</span><span class="nd">' + dg + '</span>' : '<span class="nd">' + dg + '</span><span class="nl">to 2027</span>';
+      cnt.innerHTML = hi ? '<span class="nl">' + YR + ' आने में</span><span class="nd">' + dg + '</span>' : '<span class="nd">' + dg + '</span><span class="nl">to ' + YR + '</span>';
       
     }
     if (nw && !wasNew) { wasNew = true; show(9000); }
@@ -1649,5 +1676,363 @@ footer nav a{color:var(--muted);min-height:24px;display:inline-flex;align-items:
 </script>
 
 <script>(function(){var y=new Date().getFullYear(),e=document.getElementById("copy-yr");if(e&&y>2027)e.textContent=y;})();</script>
+
+<script>
+// ===== त्योहार-कैलेंडर 2027 =====
+// हर त्योहार: from–to (दोनों दिन शामिल), theme, और हर दिन की बधाई (hi/en)। जो दिन न लिखा हो, उस पर पहले दिन वाली बधाई।
+// theme "plain" = सिर्फ़ बधाई की पंक्ति, कोई सजावट नहीं।
+// जाँच के लिए: ?festdate=2027-03-23 (उस दिन का रूप दिखेगा)
+(function () {
+  var H = document.documentElement;
+  if (H.classList.contains("newyear") || H.classList.contains("diwali")) return;
+  function g(hi, en) { return { hi: hi, en: en }; }
+  var FESTS = [
+    // ---- जनवरी ----
+    { from: "2027-01-12", to: "2027-01-15", theme: "lohri", days: {
+      "2027-01-12": g("लोहड़ी की अग्रिम शुभकामनाएँ", "Warm wishes for Lohri"),
+      "2027-01-13": g("लोहड़ी की लख-लख बधाइयाँ", "Happy Lohri"),
+      "2027-01-14": g("मकर संक्रांति की शुभकामनाएँ", "Happy Makar Sankranti"),
+      "2027-01-15": g("गुरु गोबिंद सिंह जयंती और पोंगल की शुभकामनाएँ", "Happy Guru Gobind Singh Jayanti & Pongal") } },
+    { from: "2027-01-25", to: "2027-01-27", theme: "republic", days: {
+      "2027-01-25": g("गणतंत्र दिवस की अग्रिम शुभकामनाएँ", "Republic Day greetings in advance"),
+      "2027-01-26": g("गणतंत्र दिवस की हार्दिक शुभकामनाएँ", "Happy Republic Day"),
+      "2027-01-27": g("गणतंत्र दिवस की शुभकामनाएँ", "Republic Day greetings") } },
+    // ---- फ़रवरी ----
+    { from: "2027-02-11", to: "2027-02-11", theme: "plain", days: { "2027-02-11": g("बसंत पंचमी की शुभकामनाएँ", "Happy Basant Panchami") } },
+    { from: "2027-02-20", to: "2027-02-20", theme: "plain", days: { "2027-02-20": g("गुरु रविदास जयंती की शुभकामनाएँ", "Greetings on Guru Ravidas Jayanti") } },
+    // ---- मार्च ----
+    { from: "2027-03-06", to: "2027-03-06", theme: "plain", days: { "2027-03-06": g("महाशिवरात्रि की शुभकामनाएँ", "Happy Maha Shivratri") } },
+    { from: "2027-03-09", to: "2027-03-11", theme: "eid", days: { "2027-03-09": g("ईद-उल-फ़ित्र मुबारक", "Eid ul-Fitr Mubarak") } },
+    { from: "2027-03-22", to: "2027-03-24", theme: "holi", days: {
+      "2027-03-22": g("होलिका दहन की शुभकामनाएँ", "Happy Holika Dahan"),
+      "2027-03-23": g("होली की हार्दिक शुभकामनाएँ", "Happy Holi"),
+      "2027-03-24": g("होली की शुभकामनाएँ", "Holi greetings") } },
+    { from: "2027-03-26", to: "2027-03-26", theme: "plain", days: { "2027-03-26": g("गुड फ़्राइडे: प्रार्थना और शांति का दिन", "Good Friday: a day of prayer and peace") } },
+    { from: "2027-03-28", to: "2027-03-29", theme: "easter", days: { "2027-03-28": g("ईस्टर की शुभकामनाएँ", "Happy Easter") } },
+    // ---- अप्रैल ----
+    { from: "2027-04-07", to: "2027-04-07", theme: "plain", days: { "2027-04-07": g("नवरात्र, गुड़ी पड़वा, उगादी और चेटी चंड की शुभकामनाएँ", "Greetings on Navratri, Gudi Padwa, Ugadi & Cheti Chand") } },
+    { from: "2027-04-13", to: "2027-04-14", theme: "baisakhi", days: {
+      "2027-04-13": g("बैसाखी की अग्रिम शुभकामनाएँ", "Warm wishes for Baisakhi"),
+      "2027-04-14": g("बैसाखी की लख-लख बधाइयाँ", "Happy Baisakhi") } },
+    { from: "2027-04-15", to: "2027-04-16", theme: "ramnavami", days: { "2027-04-15": g("राम नवमी की शुभकामनाएँ", "Happy Ram Navami") } },
+    { from: "2027-04-18", to: "2027-04-20", theme: "mahavir", days: { "2027-04-18": g("महावीर जयंती की शुभकामनाएँ", "Greetings on Mahavir Jayanti") } },
+    // ---- मई ----
+    { from: "2027-05-16", to: "2027-05-18", theme: "eid", days: { "2027-05-16": g("ईद-उल-अज़हा मुबारक", "Eid al-Adha Mubarak") } },
+    { from: "2027-05-19", to: "2027-05-21", theme: "buddha", days: { "2027-05-19": g("बुद्ध पूर्णिमा की शुभकामनाएँ", "Happy Buddha Purnima") } },
+    // ---- अगस्त ----
+    { from: "2027-08-14", to: "2027-08-16", theme: "independence", days: {
+      "2027-08-14": g("स्वतंत्रता दिवस की अग्रिम शुभकामनाएँ", "Independence Day greetings in advance"),
+      "2027-08-15": g("स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ", "Happy Independence Day"),
+      "2027-08-16": g("स्वतंत्रता दिवस की शुभकामनाएँ", "Independence Day greetings") } },
+    { from: "2027-08-17", to: "2027-08-18", theme: "rakhi", days: { "2027-08-17": g("रक्षा बंधन की शुभकामनाएँ", "Happy Raksha Bandhan") } },
+    { from: "2027-08-24", to: "2027-08-26", theme: "janmashtami", days: { "2027-08-24": g("जन्माष्टमी की शुभकामनाएँ", "Happy Janmashtami") } },
+    // ---- सितंबर ----
+    { from: "2027-09-03", to: "2027-09-05", theme: "ganesh", days: { "2027-09-03": g("गणेश चतुर्थी की शुभकामनाएँ", "Happy Ganesh Chaturthi") } },
+    { from: "2027-09-12", to: "2027-09-12", theme: "plain", days: { "2027-09-12": g("ओणम की शुभकामनाएँ", "Happy Onam") } },
+    // ---- सितंबर–अक्टूबर: नवरात्रि (30 सितंबर–8 अक्टूबर), दशहरा 9 अक्टूबर ----
+    { from: "2027-09-30", to: "2027-10-06", theme: "navratri", days: { "2027-09-30": g("शुभ नवरात्रि", "Happy Navratri") } },
+    { from: "2027-10-07", to: "2027-10-08", theme: "navratri", days: {
+      "2027-10-07": g("महाअष्टमी की शुभकामनाएँ", "Happy Maha Ashtami"),
+      "2027-10-08": g("महानवमी की शुभकामनाएँ", "Happy Maha Navami") } },
+    { from: "2027-10-09", to: "2027-10-10", theme: "dussehra", days: {
+      "2027-10-09": g("विजयादशमी की हार्दिक शुभकामनाएँ", "Happy Dussehra"),
+      "2027-10-10": g("दशहरे की शुभकामनाएँ", "Dussehra greetings") } },
+    { from: "2027-10-15", to: "2027-10-15", theme: "plain", days: { "2027-10-15": g("महर्षि वाल्मीकि जयंती की शुभकामनाएँ", "Greetings on Valmiki Jayanti") } },
+    { from: "2027-10-18", to: "2027-10-18", theme: "plain", days: { "2027-10-18": g("करवा चौथ की शुभकामनाएँ", "Happy Karwa Chauth") } },
+    // (दीपोत्सव 26–31 अक्टूबर दीवाली वाली अपनी अलग सजावट से चलता है)
+    // ---- नवंबर ----
+    { from: "2027-11-03", to: "2027-11-05", theme: "chhath", days: { "2027-11-03": g("छठ पूजा की शुभकामनाएँ", "Happy Chhath Puja") } },
+    { from: "2027-11-13", to: "2027-11-15", theme: "gurpurab", days: { "2027-11-13": g("गुरु नानक जयंती की लख-लख बधाइयाँ", "Happy Guru Nanak Jayanti") } },
+    { from: "2027-11-24", to: "2027-11-24", theme: "plain", days: { "2027-11-24": g("गुरु तेग बहादुर जी के शहीदी दिवस पर नमन", "Remembering Guru Tegh Bahadur on his martyrdom day") } },
+    // ---- दिसंबर ----
+    { from: "2027-12-12", to: "2027-12-12", theme: "plain", days: { "2027-12-12": g("हज़रत अली जयंती की मुबारकबाद", "Greetings on Hazrat Ali's birthday") } },
+    { from: "2027-12-24", to: "2027-12-26", theme: "christmas", days: {
+      "2027-12-24": g("क्रिसमस की पूर्व-संध्या की शुभकामनाएँ", "Merry Christmas Eve"),
+      "2027-12-25": g("क्रिसमस की हार्दिक शुभकामनाएँ", "Merry Christmas"),
+      "2027-12-26": g("क्रिसमस की शुभकामनाएँ", "Christmas greetings") } }
+  ];
+
+  // ---- हर theme का रूप: ऊपर की लड़ी (top), धागे का रंग, छूने का असर (tap), रंग, पृष्ठभूमि की चमक, नोट ----
+  var TRI = ["#FF9933", "#FFFFFF", "#138808"];
+  var T = {
+    lohri:       { top: "kite", thread: "#9A7B4F", tap: "kite", pal: ["#F97316", "#16A34A", "#E11D48", "#7B2CF5", "#EAB308", "#0EA5E9"], glow: "255,140,40", note: "#C2410C" },
+    republic:    { top: "tri", thread: "#2E7D32", tap: "petals", pal: TRI.concat(["#FFB866", "#3DAA35"]), glow: "255,153,51", glow2: "19,136,8", note: "#0B6E05" },
+    independence:{ top: "tri", thread: "#2E7D32", tap: "kite", pal: ["#FF9933", "#FFFFFF", "#138808"], glow: "255,153,51", glow2: "19,136,8", note: "#0B6E05" },
+    eid:         { top: "lantern", thread: "#B8860B", tap: "stars", pal: ["#F5C542", "#FFFFFF", "#0F9D58", "#FFE9A8"], glow: "15,157,88", note: "#0B7A43" },
+    holi:        { top: "balloon", thread: "#8D8D8D", tap: "splat", pal: ["#FF1493", "#FFD400", "#00C853", "#2979FF", "#FF6D00", "#AA00FF"], glow: "255,20,147", note: "#C2185B" },
+    easter:      { top: "egg", thread: "#A1887F", tap: "petals", pal: ["#FFFFFF", "#F8BBD0", "#D1C4E9", "#FFF59D", "#B2EBF2"], glow: "209,196,233", note: "#7E57C2" },
+    baisakhi:    { top: "wheat", thread: "#A1887F", tap: "petals", pal: ["#F9A825", "#FFD54F", "#FB8C00", "#FFF176"], glow: "249,168,37", note: "#B26A00" },
+    ramnavami:   { top: "pennant", thread: "#B45309", tap: "petals", pal: ["#FF8F00", "#FFB300", "#FF6F00", "#FFE082"], glow: "255,143,0", note: "#B45309" },
+    mahavir:     { top: "lotus", thread: "#B0A089", tap: "petals", pal: ["#FFFFFF", "#FFE0B2", "#FFF3E0", "#FFCC80"], glow: "255,204,128", note: "#A0522D" },
+    buddha:      { top: "lotus", thread: "#B0A089", tap: "petals", pal: ["#FFFFFF", "#F8BBD0", "#F48FB1", "#FFF8E1"], glow: "248,187,208", note: "#AD1457" },
+    rakhi:       { top: "rakhi", thread: "#C62828", tap: "petals", pal: ["#E53935", "#FFC107", "#F06292", "#FF7043"], glow: "229,57,53", note: "#B71C1C" },
+    janmashtami: { top: "feather", thread: "#5D4037", tap: "petals", pal: ["#1565C0", "#2E7D32", "#F9A825", "#00897B"], glow: "21,101,192", note: "#0D47A1" },
+    ganesh:      { top: "ganesh", thread: "#2E7D32", tap: "petals", pal: ["#D32F2F", "#FF8F00", "#FFC107", "#E64A19"], glow: "255,143,0", note: "#BF360C" },
+    navratri:    { top: "bell", thread: "#B8860B", tap: "petals", pal: ["#D32F2F", "#FF8F00", "#E91E63", "#FFC107"], glow: "211,47,47", note: "#B71C1C" },
+    dussehra:    { top: "bell", thread: "#B8860B", tap: "fireworks", pal: ["#FFD54F", "#FF8F00", "#FF4081", "#7C4DFF", "#FFFFFF"], glow: "255,143,0", note: "#B45309" },
+    chhath:      { top: "diya", thread: "#B45309", tap: "sparks", pal: ["#FFB300", "#FF8F00", "#FFE082"], glow: "255,143,0", note: "#B45309" },
+    gurpurab:    { top: "diya", thread: "#B45309", tap: "stars", pal: ["#FFD54F", "#FFF3C4", "#FFB300"], glow: "255,213,79", note: "#1A3A8A" },
+    christmas:   { top: "xmas", thread: "#2E7D32", tap: "snow", pal: ["#FFFFFF", "#D32F2F", "#F5C542", "#2E7D32"], glow: "211,47,47", glow2: "46,125,50", note: "#B71C1C" }
+  };
+  var NOTE = {
+    kite: g("स्क्रीन पर कहीं भी छूकर पतंग उड़ाइए 🪁", "Tap anywhere on the screen to fly a kite 🪁"),
+    petals: g("स्क्रीन पर कहीं भी छूकर फूल बरसाइए 🌼", "Tap anywhere on the screen to shower petals 🌼"),
+    stars: g("स्क्रीन पर कहीं भी छूकर सितारे बिखेरिए ✨", "Tap anywhere on the screen to scatter stars ✨"),
+    splat: g("स्क्रीन पर कहीं भी छूकर रंग उड़ाइए 🎨", "Tap anywhere on the screen to throw colours 🎨"),
+    fireworks: g("स्क्रीन पर कहीं भी छूकर आतिशबाज़ी देखिए ✨", "Tap anywhere on the screen for fireworks ✨"),
+    sparks: g("स्क्रीन पर कहीं भी छूकर दीप-ज्योति जगाइए ✨", "Tap anywhere on the screen to light up sparks ✨"),
+    snow: g("स्क्रीन पर कहीं भी छूकर बर्फ़ गिराइए ❄️", "Tap anywhere on the screen to make it snow ❄️")
+  };
+
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var q = /[?&]festdate=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  var today = q ? q[1] : ymd(new Date()), F = null;
+  for (var i = 0; i < FESTS.length; i++) if (today >= FESTS[i].from && today <= FESTS[i].to) { F = FESTS[i]; break; }
+  if (!F) return;
+  var G = F.days[today] || F.days[F.from];
+  window.__espilaFest = function () { return G; };
+  var hiLang = function () { return H.lang === "hi"; };
+  var greet = document.getElementById("greet"), note = document.getElementById("fest-note");
+  var C = T[F.theme];
+  function texts() {
+    var hi = hiLang();
+    if (greet) greet.textContent = hi ? G.hi : G.en;
+    if (C && note) { var n = NOTE[C.tap]; note.textContent = hi ? n.hi : n.en; note.style.color = C.note; }
+  }
+  if (!C) { texts(); document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setTimeout(texts, 0); }); }); return; }
+
+  H.classList.add("fest", "fest-" + F.theme);
+  var pg0 = document.querySelector(".page");
+  if (pg0) pg0.style.background = "radial-gradient(ellipse 70% 45% at 50% 40%,rgba(" + C.glow + ",.10),rgba(" + C.glow + ",0) 70%)" + (C.glow2 ? ",radial-gradient(ellipse 60% 40% at 50% 64%,rgba(" + C.glow2 + ",.07),rgba(" + C.glow2 + ",0) 70%)" : "");
+  texts();
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setTimeout(texts, 0); }); });
+
+  // ---- ऊपर की लड़ी ----
+  var NS = "http://www.w3.org/2000/svg";
+  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "fx-top"); sv.setAttribute("aria-hidden", "true");
+  if (pg0) pg0.insertBefore(sv, pg0.firstChild);
+  function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function swing(p, x) { return el("g", { class: "sw", style: "transform-box:fill-box;animation-delay:" + (-(x % 7) * .45).toFixed(2) + "s" }, p); }
+  function hangLine(p, x, y, len, col) { el("line", { x1: x, y1: y, x2: x, y2: y + len, stroke: col || "#9A7B4F", "stroke-width": .8 }, p); }
+  function star(p, x, y, r, c, op) {
+    var d = ""; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }
+    el("path", { d: d + "Z", fill: c, opacity: op || 1 }, p);
+  }
+  var DRAW = {
+    kite: function (p, x, y, i) {
+      var c = C.pal[i % C.pal.length], s = 8, gg = swing(p, x); y += 10;
+      hangLine(gg, x, y - 10, 10);
+      el("path", { d: "M" + x + " " + y + " l" + s + " " + s * 1.1 + " l" + (-s) + " " + s * 1.3 + " l" + (-s) + " " + (-s * 1.3) + "z", fill: c, stroke: c === "#FFFFFF" ? "#CFCFCF" : "none", "stroke-width": .8 }, gg);
+      el("path", { d: "M" + x + " " + y + " l" + s + " " + s * 1.1 + " l" + (-s) + " " + s * 1.3 + "z", fill: "#fff", opacity: .3 }, gg);
+      el("path", { d: "M" + x + " " + (y + s * 2.4) + " q3 5 -1 9 q-4 4 1 8", fill: "none", stroke: c === "#FFFFFF" ? "#BDBDBD" : c, "stroke-width": 1.2 }, gg);
+    },
+    genda: function (p, x, y, c, r) {
+      r = r || 7;
+      if (c === "#FFFFFF") el("circle", { cx: x, cy: y, r: r + .6, fill: "#DADADA" }, p);
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; el("circle", { cx: x + Math.cos(a) * r * .55, cy: y + Math.sin(a) * r * .55, r: r * .45, fill: c }, p); }
+      el("circle", { cx: x, cy: y, r: r * .5, fill: c }, p);
+      el("circle", { cx: x, cy: y, r: r * .22, fill: c === "#FFFFFF" ? "#E8E8E8" : "rgba(0,0,0,.14)" }, p);
+    },
+    lantern: function (p, x, y, i) {
+      if (i % 2) { star(p, x, y + 8, 5, "#F5C542"); return; }
+      var gg = swing(p, x); hangLine(gg, x, y, 8, "#B8860B");
+      el("circle", { cx: x, cy: y + 20, r: 12, fill: "#FFE9A8", opacity: .45 }, gg);
+      el("path", { d: "M" + (x - 4) + " " + (y + 8) + " h8 l2 4 h-12z", fill: "#B8860B" }, gg);
+      el("path", { d: "M" + (x - 6) + " " + (y + 12) + " q6 -3 12 0 v13 q-6 3 -12 0z", fill: i % 4 ? "#0F9D58" : "#7B2CF5" }, gg);
+      el("rect", { x: x - 3, y: y + 14, width: 6, height: 9, rx: 2, fill: "#FFE082" }, gg);
+      el("path", { d: "M" + (x - 5) + " " + (y + 26) + " h10 l-2 3 h-6z", fill: "#B8860B" }, gg);
+    },
+    balloon: function (p, x, y, i) {
+      var c = C.pal[i % C.pal.length], gg = swing(p, x); hangLine(gg, x, y, 6, "#9E9E9E");
+      el("ellipse", { cx: x, cy: y + 15, rx: 7, ry: 9, fill: c }, gg);
+      el("ellipse", { cx: x - 2.5, cy: y + 11.5, rx: 2, ry: 3, fill: "#fff", opacity: .45 }, gg);
+      el("path", { d: "M" + (x - 1.5) + " " + (y + 24) + " h3 l-1.5 2.5z", fill: c }, gg);
+    },
+    egg: function (p, x, y, i) {
+      var c = C.pal[i % C.pal.length], c2 = C.pal[(i + 2) % C.pal.length], gg = swing(p, x); hangLine(gg, x, y, 5, "#A1887F");
+      el("ellipse", { cx: x, cy: y + 14, rx: 6.5, ry: 8.5, fill: c, stroke: "#D7CCC8", "stroke-width": .7 }, gg);
+      el("path", { d: "M" + (x - 6.3) + " " + (y + 13) + " q6.3 3 12.6 0 v2.5 q-6.3 3 -12.6 0z", fill: c2 }, gg);
+    },
+    wheat: function (p, x, y, i) {
+      var gg = swing(p, x); hangLine(gg, x, y, 4, "#A1887F");
+      el("path", { d: "M" + x + " " + (y + 4) + " v24", stroke: "#C49A3A", "stroke-width": 1.2 }, gg);
+      for (var k = 0; k < 5; k++) {
+        el("ellipse", { cx: x - 3, cy: y + 8 + k * 4, rx: 2, ry: 3.4, fill: "#E0A526", transform: "rotate(-25 " + (x - 3) + " " + (y + 8 + k * 4) + ")" }, gg);
+        el("ellipse", { cx: x + 3, cy: y + 8 + k * 4, rx: 2, ry: 3.4, fill: "#F2C14E", transform: "rotate(25 " + (x + 3) + " " + (y + 8 + k * 4) + ")" }, gg);
+      }
+    },
+    pennant: function (p, x, y, i) {
+      el("path", { d: "M" + (x - 9) + " " + y + " L" + (x + 9) + " " + y + " L" + x + " " + (y + 20) + "Z", fill: i % 2 ? "#FF8F00" : "#FFB300", stroke: "#E65100", "stroke-width": .6 }, p);
+    },
+    lotus: function (p, x, y, i) {
+      var gg = swing(p, x); hangLine(gg, x, y, 6, "#B0A089"); y += 16;
+      var c1 = C.pal[1], c2 = C.pal[2];
+      [-50, -25, 0, 25, 50].forEach(function (a, k) {
+        el("ellipse", { cx: x, cy: y - 6, rx: 3.2, ry: 7, fill: k % 2 ? c2 : c1, stroke: "#E0C9B5", "stroke-width": .5, transform: "rotate(" + a + " " + x + " " + y + ")" }, gg);
+      });
+      el("path", { d: "M" + (x - 8) + " " + (y + 1) + " q8 4 16 0", stroke: "#7CB342", "stroke-width": 2, fill: "none" }, gg);
+    },
+    rakhi: function (p, x, y, i) {
+      el("circle", { cx: x, cy: y, r: 7.5, fill: i % 2 ? "#E53935" : "#FFC107" }, p);
+      for (var k = 0; k < 10; k++) { var a = k * Math.PI / 5; el("circle", { cx: x + Math.cos(a) * 7.5, cy: y + Math.sin(a) * 7.5, r: 2, fill: i % 2 ? "#FFC107" : "#E53935" }, p); }
+      el("circle", { cx: x, cy: y, r: 3, fill: "#FFFFFF" }, p);
+      el("circle", { cx: x, cy: y, r: 1.4, fill: "#7B2CF5" }, p);
+    },
+    feather: function (p, x, y, i) {
+      var gg = swing(p, x); hangLine(gg, x, y, 3, "#5D4037");
+      el("path", { d: "M" + x + " " + (y + 3) + " v30", stroke: "#8D6E63", "stroke-width": .9 }, gg);
+      el("ellipse", { cx: x, cy: y + 22, rx: 6, ry: 12, fill: "#2E7D32", opacity: .85 }, gg);
+      el("ellipse", { cx: x, cy: y + 24, rx: 4.2, ry: 5.5, fill: "#F9A825" }, gg);
+      el("ellipse", { cx: x, cy: y + 24.5, rx: 3, ry: 4, fill: "#00897B" }, gg);
+      el("ellipse", { cx: x, cy: y + 25, rx: 1.7, ry: 2.4, fill: "#0D47A1" }, gg);
+    },
+    bell: function (p, x, y, i) {
+      if (i % 2) { DRAW.genda(p, x, y + 7, i % 4 === 1 ? "#FF8F00" : "#D32F2F", 6.5); return; }
+      var gg = swing(p, x); hangLine(gg, x, y, 6, "#B8860B");
+      el("path", { d: "M" + x + " " + (y + 7) + " c-6 1 -7 8 -7 14 l-2 4 h18 l-2 -4 c0 -6 -1 -13 -7 -14z", fill: "#D4A017" }, gg);
+      el("circle", { cx: x, cy: y + 27.5, r: 2.2, fill: "#8A6200" }, gg);
+    },
+    ganesh: function (p, x, y, i) { DRAW.genda(p, x, y + 8, i % 3 === 2 ? "#D32F2F" : i % 3 ? "#FFC107" : "#FF8F00", 6.8); if (i % 3 === 2) el("circle", { cx: x, cy: y + 8, r: 2, fill: "#FFEB3B" }, p); },
+    diya: function (p, x, y, i) {
+      var gg = swing(p, x); hangLine(gg, x, y, 6, "#B45309"); y += 6;
+      el("circle", { cx: x, cy: y + 8, r: 9, fill: "#FFE082", opacity: .45 }, gg);
+      el("path", { d: "M" + x + " " + (y + 2) + " c2 3 3 5 1.5 7.5 c-.8 1 -2.2 1 -3 0 c-1.5 -2.5 -.5 -4.5 1.5 -7.5z", fill: "#FFB300" }, gg);
+      el("path", { d: "M" + (x - 8) + " " + (y + 11) + " q8 -2 16 0 q-1 7 -8 7.5 q-7 -.5 -8 -7.5z", fill: "#C2571A" }, gg);
+    },
+    xmas: function (p, x, y, i) {
+      if (i % 3 === 1) { star(p, x, y + 9, 6, "#F5C542"); return; }
+      var c = i % 3 ? "#2E7D32" : "#D32F2F", gg = swing(p, x); hangLine(gg, x, y, 7, "#2E7D32");
+      el("rect", { x: x - 2, y: y + 6, width: 4, height: 3, fill: "#C9A227" }, gg);
+      el("circle", { cx: x, cy: y + 15, r: 6.5, fill: c }, gg);
+      el("circle", { cx: x - 2, cy: y + 13, r: 1.8, fill: "#fff", opacity: .5 }, gg);
+    }
+  };
+  function draw() {
+    while (sv.firstChild) sv.removeChild(sv.firstChild);
+    var W = innerWidth, Hh = W < 641 ? 60 : 72, sw = Math.max(3, Math.round(W / 240)), w = W / sw, sag = Hh - 40;
+    sv.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+    var gap = { kite: 60, tri: 20, rakhi: 26, pennant: 22, ganesh: 22 }[C.top] || 34, k = 0;
+    for (var s = 0; s < sw; s++) {
+      var x0 = s * w;
+      el("path", { d: "M" + x0 + " 3 Q" + (x0 + w / 2) + " " + (3 + sag * 2) + " " + (x0 + w) + " 3", fill: "none", stroke: C.thread, "stroke-width": 1, opacity: .85 }, sv);
+      var n = Math.max(3, Math.round(w / gap));
+      for (var i = 1; i < n; i++) {
+        var t = i / n, x = x0 + w * t, y = 3 + sag * 2 * t * (1 - t);
+        if (C.top === "tri") DRAW.genda(sv, x, y + 2, TRI[Math.floor((i - 1) / Math.max(1, Math.round((n - 1) / 3))) % 3]);
+        else DRAW[C.top](sv, x, y, k);
+        k++;
+      }
+    }
+  }
+  draw();
+  var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
+
+  // ---- छूने पर असर ----
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cv = document.getElementById("fireworks"), ctx = cv && cv.getContext && cv.getContext("2d");
+  if (!ctx) return;
+  var P = [], run = false, pal = C.pal;
+  function size() { var d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  size(); addEventListener("resize", size);
+  function pick() { return pal[Math.floor(Math.random() * pal.length)]; }
+  var ADD = {
+    kite: function (x, y) {
+      P.push({ k: "kite", x: x, y: y, vx: (Math.random() - .5) * .8, vy: -1.6 - Math.random() * .8, ph: Math.random() * 6, life: 1, c: pick(), s: 14 + Math.random() * 6 });
+      if (F.theme === "lohri") for (var i = 0; i < 18; i++) P.push({ k: "dot", x: x, y: y, vx: (Math.random() - .5) * 1.6, vy: -1 - Math.random() * 2.2, g: 0, f: .985, life: 1, dl: .02, r: 2, c: Math.random() < .5 ? "#FDBA74" : "#F97316" });
+    },
+    petals: function (x, y, n) { for (var i = 0; i < (n || 26); i++) P.push({ k: "petal", x: x + (Math.random() - .5) * 120, y: y - Math.random() * 60, vx: (Math.random() - .5) * .8, vy: .8 + Math.random() * 1.2, r: Math.random() * 6, vr: (Math.random() - .5) * .12, life: 1, c: pick(), s: 4 + Math.random() * 3 }); },
+    stars: function (x, y) { for (var i = 0; i < 22; i++) { var a = Math.random() * 6.283, sp = .6 + Math.random() * 2.2; P.push({ k: "star", x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * 6, life: 1, c: pick(), s: 3 + Math.random() * 4 }); } },
+    splat: function (x, y) { for (var i = 0; i < 7; i++) { var a = Math.random() * 6.283, d = Math.random() * 40; P.push({ k: "splat", x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, s: 6, to: 22 + Math.random() * 30, life: 1, c: pick() }); } for (var j = 0; j < 30; j++) { var b = Math.random() * 6.283, sp = 1 + Math.random() * 3; P.push({ k: "dot", x: x, y: y, vx: Math.cos(b) * sp, vy: Math.sin(b) * sp, g: .04, f: .98, life: 1, dl: .015, r: 2.5, c: pick() }); } },
+    sparks: function (x, y) { for (var i = 0; i < 30; i++) P.push({ k: "dot", x: x + (Math.random() - .5) * 20, y: y, vx: (Math.random() - .5) * 1.2, vy: -1 - Math.random() * 2.6, g: 0, f: .985, life: 1, dl: .014, r: 2.2, c: pick() }); },
+    snow: function (x, y, n) { for (var i = 0; i < (n || 40); i++) P.push({ k: "snow", x: x != null ? x + (Math.random() - .5) * 220 : Math.random() * innerWidth, y: (y != null ? y - 80 : -10) - Math.random() * 120, vx: (Math.random() - .5) * .4, vy: .6 + Math.random() * .9, ph: Math.random() * 6, life: 1, s: 2 + Math.random() * 3 }); if (x != null) ADD.stars(x, y); },
+    fireworks: function (x, y) { var c = pick(), n = 60 + Math.floor(Math.random() * 24); for (var i = 0; i < n; i++) { var a = 6.283 * i / n, sp = 1.6 + Math.random() * 2.6; P.push({ k: "dot", x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .035, f: .985, life: 1, dl: .012, r: 2.7, c: Math.random() < .2 ? "#FFF3C4" : c }); } }
+  };
+  function starPath(s) { ctx.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .45 : s; ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); }
+  function lightC(c) { return c === "#FFFFFF" || c === "#FFF3C4" || c === "#FFFDE7"; }
+  function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i];
+      if (p.k === "kite") {
+        p.ph += .05; p.x += p.vx + Math.sin(p.ph) * .9; p.y += p.vy; p.life -= .0045;
+        var s = p.s; ctx.globalAlpha = Math.min(1, p.life * 2);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.ph) * .25);
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(0, -s * 1.2); ctx.lineTo(s, 0); ctx.lineTo(0, s * 1.3); ctx.lineTo(-s, 0); ctx.closePath(); ctx.fill();
+        if (lightC(p.c)) { ctx.strokeStyle = "#BDBDBD"; ctx.lineWidth = 1; ctx.stroke(); }
+        ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(0, -s * 1.2); ctx.lineTo(s, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = lightC(p.c) ? "#BDBDBD" : p.c; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, s * 1.3);
+        for (var j = 1; j <= 4; j++) ctx.quadraticCurveTo((j % 2 ? 5 : -5), s * 1.3 + j * 7 - 3.5, 0, s * 1.3 + j * 7);
+        ctx.stroke(); ctx.restore();
+        if (p.y < -60) p.life = 0;
+      } else if (p.k === "dot") {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.f; p.vy *= p.f; p.life -= p.dl;
+        ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      } else if (p.k === "petal") {
+        p.x += p.vx + Math.sin(p.y / 30) * .4; p.y += p.vy; p.r += p.vr; if (p.y > innerHeight + 20) p.life = 0;
+        ctx.globalAlpha = .95; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.283); ctx.fill();
+        if (lightC(p.c)) { ctx.strokeStyle = "#D6D6D6"; ctx.lineWidth = .8; ctx.stroke(); }
+        ctx.restore();
+      } else if (p.k === "star") {
+        p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.r += .05; p.life -= .011;
+        ctx.globalAlpha = Math.max(0, p.life); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; starPath(p.s); ctx.fill(); if (lightC(p.c)) { ctx.strokeStyle = "#E0C068"; ctx.lineWidth = .8; ctx.stroke(); }
+        ctx.restore();
+      } else if (p.k === "splat") {
+        p.s += (p.to - p.s) * .12; p.life -= .009;
+        ctx.globalAlpha = Math.max(0, p.life) * .55; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill();
+      } else if (p.k === "snow") {
+        p.ph += .03; p.x += p.vx + Math.sin(p.ph) * .3; p.y += p.vy; if (p.y > innerHeight + 10) p.life = 0;
+        ctx.globalAlpha = .9; ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#B3CDE0"; ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); ctx.stroke();
+      }
+      if (p.life <= 0) P.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+    if (P.length) requestAnimationFrame(frame); else { run = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function go() { if (!run) { run = true; requestAnimationFrame(frame); } }
+  function fx(x, y) { if (reduce) return; ADD[C.tap](x, y); go(); }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a,button,input,select,textarea,label,form,.lang,.more,.ctry")) return;
+    fx(e.clientX, C.tap === "fireworks" ? Math.max(70, e.clientY - 60) : e.clientY);
+  });
+  // पन्ना खुलते ही एक छोटी झलक
+  setTimeout(function () {
+    if (reduce) return;
+    var W = innerWidth, Hh = innerHeight;
+    if (C.tap === "kite") [.25, .5, .75].forEach(function (f, i) { setTimeout(function () { ADD.kite(W * f, Hh * .8); go(); }, i * 450); });
+    else if (C.tap === "petals") { for (var i = 0; i < 4; i++) ADD.petals(W * (.15 + i * .23), -20, 14); go(); }
+    else if (C.tap === "snow") { ADD.snow(null, null, 70); go(); }
+    else [.3, .7, .5].forEach(function (f, i) { setTimeout(function () { ADD[C.tap](W * f, Hh * (.22 + i * .08)); go(); }, i * 400); });
+  }, 700);
+})();
+</script>
+
+<script>
+// ===== बधाई के नीचे एक छोटी अतिरिक्त पंक्ति (विशेष दिन) — हर साल 29 अक्टूबर को Espila Mail का जन्मदिन अपने-आप =====
+(function () {
+  var now = new Date(), q = /[?&]festdate=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  var key = q ? q[1] : now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+  var SUB = {
+    "2027-08-15": { hi: "मिलाद-उन-नबी और नवरोज़ मुबारक", en: "Milad-un-Nabi & Navroz Mubarak" },
+    "2027-10-02": { hi: "गांधी जयंती पर बापू को नमन", en: "Remembering Bapu on Gandhi Jayanti" },
+    "2027-10-18": { hi: "पिछले वर्ष इसी पावन दिन Espila Mail का जन्म हुआ था", en: "Espila Mail was born on this auspicious day last year" }
+  };
+  var y = +key.slice(0, 4), S = SUB[key];
+  if (key.slice(5) === "10-29" && y > 2026) {
+    var n = y - 2026;
+    S = { hi: "Espila Mail आज " + n + " वर्ष का हुआ 🎂", en: "Espila Mail turns " + n + " today 🎂" };
+  }
+  if (!S) return;
+  var greet = document.getElementById("greet"); if (!greet) return;
+  var p = document.createElement("p"); p.className = "fest-sub"; p.id = "fest-sub";
+  var after = document.getElementById("ny-count") || greet;
+  after.parentNode.insertBefore(p, after.nextSibling);
+  function t() { p.textContent = document.documentElement.lang === "hi" ? S.hi : S.en; }
+  t();
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setTimeout(t, 0); }); });
+})();
+</script>
 </body>
 </html>
